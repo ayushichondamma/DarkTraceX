@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkTrace X | Secure Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #080f1c;
+            color: white;
+        }
+
+        .login-box {
+            width: 360px;
+            padding: 35px;
+            background: #111d30;
+            border: 1px solid #263b58;
+            border-radius: 12px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.4);
+        }
+
+        h1 {
+            text-align: center;
+            color: #35baff;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #9aadc4;
+            margin-bottom: 28px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0;
+            border: 1px solid #344b68;
+            border-radius: 6px;
+            background: #091426;
+            color: white;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            background: #078bd0;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #06a5f5;
+        }
+
+        .error {
+            color: #ff7777;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-box">
+
+    <h1>DarkTrace X</h1>
+    <p class="subtitle">AI-Powered Cyber Threat Monitoring</p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+<form method="POST" action="{{ url_for('home') }}">>
+
+        <input
+            type="text"
+            name="username"
+            placeholder="Username"
+            autocomplete="username"
+            required
+        >
+
+        <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit">SECURE LOGIN</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

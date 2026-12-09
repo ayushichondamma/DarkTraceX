@@ -1,0 +1,34 @@
+﻿venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+build/
+dist/
+InstallerOutput/
+backups/
+*.log
+*.tmp
+*_backup.py
+app_before_*.py
+app_stage3_backup.py
+db_stage3_backup.py
+reports/generated/
+reports/test_investigation.pdf
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Old backup versions
+*_backup.*
+*_before_*.*
+*before_upgrade*
+*stage3_backup*
+
+db_backup_local.py
+
+# Private review and local datasets
+darktracex_review.txt
+datasets/

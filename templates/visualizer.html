@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DarkTrace X | 3D Threat Visualizer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050a12;color:#e6f3ff;font-family:Arial,sans-serif}
+header{padding:18px 24px;border-bottom:1px solid #1c3449;display:flex;justify-content:space-between;align-items:center;gap:16px}
+h1{font-size:20px;margin:0}small,.muted{color:#8ba4b9}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;padding:16px}
+.panel{background:#0b1522;border:1px solid #1b344b;border-radius:10px;padding:16px}
+#scene{height:620px;min-height:420px;position:relative;overflow:hidden;border-radius:8px;background:radial-gradient(circle at center,#10283c,#030811 70%)}
+#scene canvas{display:block;width:100%;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:#a9bfd2;font-size:12px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+button{background:#073b50;border:1px solid #16b8d0;color:#dffaff;padding:11px 14px;border-radius:6px;cursor:pointer;font-weight:bold}
+button:hover{background:#0b5368}button:disabled{opacity:.5;cursor:wait}
+.stat{padding:12px 0;border-bottom:1px solid #1a2b3d}.stat strong{display:block;color:#45d9ef;font-size:20px;margin-top:5px}
+#events{max-height:330px;overflow:auto;font-size:12px}.event{padding:10px 0;border-bottom:1px solid #1a2b3d}
+.tag{color:#ff7777;font-weight:bold}.notice{background:#2a1c0b;color:#ffd28b;border:1px solid #76501e;padding:10px;border-radius:7px;font-size:12px;line-height:1.5}
+@media(max-width:900px){.layout{grid-template-columns:1fr}#scene{height:480px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>🛡 DarkTrace X — 3D Cyber Attack Visualizer</h1><small>Crypto-mining worm laboratory scenario</small></div>
+ <a href="/dashboard" style="color:#55d9ee">← Back to SOC Dashboard</a>
+</header>
+<div class="layout">
+ <section class="panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+   <div><b>Network propagation view</b><div class="muted" style="font-size:12px;margin-top:5px">Synthetic nodes and animated event paths</div></div>
+   <button id="simulateBtn">▶ Simulate crypto-mining event</button>
+  </div>
+  <div id="scene" aria-label="Interactive 3D simulated network visualization"></div>
+  <div class="legend">
+   <span><i class="dot" style="background:#26d9ee"></i>Protected node</span>
+   <span><i class="dot" style="background:#ff4b5c"></i>Simulated affected node</span>
+   <span><i class="dot" style="background:#ffb347"></i>Simulated attack path</span>
+  </div>
+ </section>
+ <aside>
+  <section class="panel">
+   <b>Scenario overview</b>
+   <div class="stat">Threat type<strong>Crypto-Mining Worm</strong></div>
+   <div class="stat">Severity<strong style="color:#ff6472">CRITICAL</strong></div>
+   <div class="stat">Technique<strong style="font-size:14px;color:#e6f3ff">MITRE ATT&amp;CK T1496.001 — Compute Hijacking</strong></div>
+   <p class="notice">LAB SIMULATION ONLY. This page creates synthetic database events and visual animations. It does not run malware, mine cryptocurrency, scan devices, or spread across a real network.</p>
+  </section>
+  <section class="panel" style="margin-top:16px">
+   <b>Recent simulated events</b><div id="events" class="muted" style="margin-top:10px">Loading events…</div>
+  </section>
+ </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const host=document.getElementById('scene');
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(55,host.clientWidth/host.clientHeight,.1,100);
+camera.position.set(0,0,13);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(host.clientWidth,host.clientHeight);
+host.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0x8bbbd0,1.2));
+const light=new THREE.PointLight(0x25cde8,2,30);light.position.set(4,5,8);scene.add(light);
+const group=new THREE.Group();scene.add(group);
+const positions=[
+ [-3.7,1.8,0],[-2.0,2.7,-.4],[0,3.0,.2],[2.2,2.1,-.3],[3.6,.8,.2],
+ [-3.5,-.5,.3],[-1.8,.2,.8],[.2,.6,-.8],[2.1,-.3,.5],[3.4,-1.5,-.2],
+ [-2.5,-2.3,-.4],[-.3,-2.5,.3],[1.8,-2.4,-.5]
+];
+const nodes=[];
+positions.forEach((p,i)=>{
+ const geo=new THREE.SphereGeometry(i===6?0.22:0.15,20,20);
+ const mat=new THREE.MeshStandardMaterial({color:i===6?0xff4b5c:0x25d9ee,emissive:i===6?0x5b0712:0x063d4b,roughness:.35});
+ const mesh=new THREE.Mesh(geo,mat);mesh.position.set(...p);group.add(mesh);nodes.push(mesh);
+});
+const edges=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[8,9],[5,10],[10,11],[11,12],[6,11],[2,7],[3,8]];
+edges.forEach(([a,b])=>{
+ const pts=[nodes[a].position,nodes[b].position];
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0x17647b,transparent:true,opacity:.65}));
+ group.add(line);
+});
+let pulses=[];
+function launchPulse(){
+ const a=nodes[Math.floor(Math.random()*nodes.length)].position;
+ const b=nodes[6].position;
+ const curve=new THREE.LineCurve3(a,b);
+ const pulse=new THREE.Mesh(new THREE.SphereGeometry(.09,12,12),new THREE.MeshBasicMaterial({color:0xffb347}));
+ group.add(pulse);pulses.push({mesh:pulse,curve,t:0});
+}
+let dragging=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;});
+window.addEventListener('pointerup',()=>dragging=false);
+window.addEventListener('pointermove',e=>{if(!dragging)return;group.rotation.y+=(e.clientX-lastX)*.006;group.rotation.x+=(e.clientY-lastY)*.006;lastX=e.clientX;lastY=e.clientY;});
+function animate(){
+ requestAnimationFrame(animate);
+ pulses.forEach(p=>{p.t+=.012;p.mesh.position.copy(p.curve.getPoint(Math.min(p.t,1)));});
+ pulses=pulses.filter(p=>{if(p.t>=1){group.remove(p.mesh);p.mesh.geometry.dispose();p.mesh.material.dispose();return false;}return true;});
+ group.rotation.y+=.0008;
+ renderer.render(scene,camera);
+}
+animate();setInterval(launchPulse,1100);
+window.addEventListener('resize',()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);});
+async function loadEvents(){
+ const box=document.getElementById('events');
+ try{
+  const r=await fetch('/api/crypto-mining/events');const d=await r.json();
+  if(!d.success){box.textContent=d.message||'Could not load events';return;}
+  box.innerHTML=d.events.length?d.events.map(e=>`<div class="event"><span class="tag">${e.severity}</span> — ${e.threat_type}<br><span class="muted">${e.source_ip} → ${e.destination_ip}<br>${e.time_detected}</span></div>`).join(''):'No crypto-mining events yet. Run the simulation to create one.';
+ }catch(e){box.textContent='Unable to reach the event API.';}
+}
+document.getElementById('simulateBtn').addEventListener('click',async()=>{
+ const btn=document.getElementById('simulateBtn');btn.disabled=true;btn.textContent='Adding event…';
+ try{
+  const r=await fetch('/api/crypto-mining/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({})});
+  const d=await r.json();if(!d.success)alert(d.message||'Simulation failed');else{launchPulse();nodes[6].material.color.set(0xff4b5c);await loadEvents();}
+ }catch(e){alert('Could not contact Flask. Make sure app.py is running.');}
+ btn.disabled=false;btn.textContent='▶ Simulate crypto-mining event';
+});
+loadEvents();setInterval(loadEvents,10000);
+</script>
+</body>
+</html>

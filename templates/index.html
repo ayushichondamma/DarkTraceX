@@ -1,0 +1,2811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DarkTrace X | Security Operations Center</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        :root {
+            --bg: #070b14;
+            --sidebar: #0b1120;
+            --panel: #101827;
+            --border: #1e2b3f;
+            --text: #f3f4f6;
+            --muted: #8b98aa;
+
+            --blue: #3b82f6;
+            --cyan: #22d3ee;
+            --green: #22c55e;
+            --red: #ef4444;
+            --orange: #f97316;
+            --yellow: #eab308;
+        }
+
+        body {
+            background:
+                radial-gradient(
+                    circle at 80% 10%,
+                    rgba(37, 99, 235, 0.08),
+                    transparent 25%
+                ),
+                var(--bg);
+
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ================= SIDEBAR ================= */
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+
+            width: 245px;
+            height: 100vh;
+
+            background: rgba(11, 17, 32, 0.97);
+
+            border-right: 1px solid var(--border);
+
+            padding: 25px 17px;
+
+            z-index: 1000;
+        }
+
+        .brand {
+            padding: 5px 10px 28px;
+
+            border-bottom: 1px solid var(--border);
+
+            margin-bottom: 24px;
+        }
+
+        .brand h2 {
+            font-size: 22px;
+        }
+
+        .brand p {
+            color: var(--muted);
+
+            font-size: 11px;
+
+            margin-top: 7px;
+
+            letter-spacing: 0.8px;
+
+            text-transform: uppercase;
+        }
+
+        .brand-status {
+            margin-top: 15px;
+
+            font-size: 11px;
+
+            color: #86efac;
+        }
+
+        .brand-status span {
+            display: inline-block;
+
+            width: 7px;
+            height: 7px;
+
+            background: var(--green);
+
+            border-radius: 50%;
+
+            margin-right: 6px;
+
+            box-shadow:
+                0 0 10px rgba(34, 197, 94, 0.7);
+        }
+
+        .menu {
+            list-style: none;
+        }
+
+        .menu li {
+            padding: 13px 14px;
+
+            margin-bottom: 7px;
+
+            border-radius: 8px;
+
+            cursor: pointer;
+
+            color: #aeb8c7;
+
+            font-size: 14px;
+
+            border: 1px solid transparent;
+
+            transition: 0.2s ease;
+        }
+
+        .menu li:hover {
+            background: #111d31;
+
+            color: white;
+
+            border-color: #20314a;
+        }
+
+        .menu li.active {
+            background:
+                linear-gradient(
+                    90deg,
+                    rgba(37, 99, 235, 0.28),
+                    rgba(37, 99, 235, 0.08)
+                );
+
+            color: #dbeafe;
+
+            border-color:
+                rgba(59, 130, 246, 0.35);
+        }
+
+        /* ================= MAIN ================= */
+
+        .main {
+            margin-left: 245px;
+
+            padding: 25px 30px 40px;
+        }
+
+        .topbar {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 28px;
+        }
+
+        .title h1 {
+            font-size: 27px;
+        }
+
+        .title p {
+            color: var(--muted);
+
+            margin-top: 7px;
+
+            font-size: 13px;
+        }
+
+        .top-right {
+            display: flex;
+
+            align-items: center;
+
+            gap: 17px;
+        }
+
+        .search {
+            background: #0d1727;
+
+            border: 1px solid var(--border);
+
+            color: white;
+
+            padding: 11px 14px;
+
+            border-radius: 8px;
+
+            outline: none;
+
+            width: 220px;
+        }
+
+        .search:focus {
+            border-color: var(--blue);
+        }
+
+        .clock {
+            color: var(--cyan);
+
+            font-family: monospace;
+
+            font-size: 13px;
+        }
+
+        .user {
+            color: #d1d5db;
+
+            font-size: 13px;
+        }
+
+        .notification {
+            position: relative;
+
+            cursor: pointer;
+        }
+
+        .notification-count {
+            background: var(--red);
+
+            color: white;
+
+            border-radius: 20px;
+
+            padding: 2px 6px;
+
+            font-size: 9px;
+
+            position: absolute;
+
+            top: -9px;
+
+            right: -10px;
+        }
+
+        /* ================= CARDS ================= */
+
+        .cards {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, 1fr);
+
+            gap: 18px;
+
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(16, 24, 39, 0.98),
+                    rgba(10, 18, 31, 0.98)
+                );
+
+            border: 1px solid var(--border);
+
+            border-radius: 12px;
+
+            padding: 21px;
+        }
+
+        .card-title {
+            color: var(--muted);
+
+            font-size: 12px;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.8px;
+
+            margin-bottom: 12px;
+        }
+
+        .card-number {
+            font-size: 34px;
+
+            font-weight: 700;
+        }
+
+        .card-info {
+            color: #6f829a;
+
+            font-size: 12px;
+
+            margin-top: 7px;
+        }
+
+        .stat-icon {
+            float: right;
+
+            font-size: 23px;
+        }
+
+        /* ================= GRID ================= */
+
+        .grid {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 18px;
+        }
+
+        .box {
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(16, 24, 39, 0.98),
+                    rgba(10, 17, 29, 0.98)
+                );
+
+            border: 1px solid var(--border);
+
+            border-radius: 12px;
+
+            padding: 19px;
+
+            min-height: 250px;
+
+            box-shadow:
+                0 8px 25px
+                rgba(0, 0, 0, 0.14);
+        }
+
+        .box h2 {
+            font-size: 15px;
+
+            margin-bottom: 18px;
+        }
+
+        .section-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+        }
+
+        .section-tag {
+            font-size: 10px;
+
+            padding: 5px 8px;
+
+            border-radius: 5px;
+
+            background: #111f33;
+
+            color: #8db4df;
+
+            border: 1px solid #213650;
+        }
+
+        /* ================= CHART ================= */
+
+        .chart-container {
+            height: 285px;
+        }
+
+        /* ================= ATTACK INTELLIGENCE ================= */
+
+        .attack-list {
+            max-height: 365px;
+
+            overflow-y: auto;
+        }
+
+        .attack-card {
+            background: #0a111d;
+
+            border: 1px solid #172438;
+
+            border-left: 3px solid var(--blue);
+
+            border-radius: 8px;
+
+            padding: 13px;
+
+            margin-bottom: 9px;
+        }
+
+        .attack-card.high-threat {
+            border-left-color: var(--orange);
+        }
+
+        .attack-card.critical-threat {
+            border-left-color: var(--red);
+        }
+
+        .attack-card.medium-threat {
+            border-left-color: var(--yellow);
+        }
+
+        .attack-card.low-threat {
+            border-left-color: var(--green);
+        }
+
+        .attack-header {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 10px;
+        }
+
+        .attack-type {
+            font-weight: 600;
+
+            font-size: 13px;
+        }
+
+        .attack-severity {
+            padding: 4px 8px;
+
+            border-radius: 5px;
+
+            font-size: 10px;
+
+            font-weight: 700;
+        }
+
+        .critical {
+            background:
+                rgba(127, 29, 29, 0.55);
+
+            color: #fecaca;
+        }
+
+        .high {
+            background:
+                rgba(154, 52, 18, 0.55);
+
+            color: #fed7aa;
+        }
+
+        .medium {
+            background:
+                rgba(133, 77, 14, 0.55);
+
+            color: #fef08a;
+        }
+
+        .low {
+            background:
+                rgba(22, 101, 52, 0.55);
+
+            color: #bbf7d0;
+        }
+
+        .ip-row {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 8px;
+
+            margin-top: 8px;
+        }
+
+        .ip-box {
+            background: #111a29;
+
+            padding: 8px;
+
+            border-radius: 6px;
+        }
+
+        .ip-label {
+            color: #65758a;
+
+            font-size: 9px;
+
+            display: block;
+
+            margin-bottom: 4px;
+
+            letter-spacing: 0.7px;
+        }
+
+        .ip-value {
+            color: #d1d5db;
+
+            font-size: 11px;
+
+            font-family: monospace;
+        }
+
+        .protocol {
+            color: #7da9d9;
+
+            font-size: 11px;
+
+            margin-top: 9px;
+        }
+
+        /* ================= MITIGATION ================= */
+
+        .mitigate-btn {
+            width: 100%;
+
+            margin-top: 11px;
+
+            padding: 10px;
+
+            border:
+                1px solid
+                rgba(59, 130, 246, 0.35);
+
+            border-radius: 6px;
+
+            background:
+                rgba(37, 99, 235, 0.12);
+
+            color: #93c5fd;
+
+            font-weight: 700;
+
+            font-size: 11px;
+
+            cursor: pointer;
+
+            transition: 0.2s ease;
+        }
+
+        .mitigate-btn:hover {
+            background: #2563eb;
+
+            color: white;
+        }
+
+        .mitigate-btn:disabled {
+            background:
+                rgba(22, 101, 52, 0.3);
+
+            color: #86efac;
+
+            border-color:
+                rgba(34, 197, 94, 0.25);
+
+            cursor: not-allowed;
+        }
+
+        .mitigation-result {
+            display: none;
+
+            margin-top: 9px;
+
+            padding: 10px;
+
+            border-radius: 6px;
+
+            background:
+                rgba(6, 78, 59, 0.45);
+
+            border:
+                1px solid
+                rgba(34, 197, 94, 0.25);
+
+            color: #a7f3d0;
+
+            font-size: 11px;
+
+            line-height: 1.6;
+        }
+
+        .mitigation-result strong {
+            color: #86efac;
+        }
+
+        /* ================= ALERTS ================= */
+
+        .alerts,
+        .devices {
+            max-height: 480px;
+
+            overflow: hidden;
+        }
+
+        #alertsContainer,
+        #devicesContainer {
+            max-height: 405px;
+
+            overflow-y: auto;
+        }
+
+        .alert {
+            background: #0a111d;
+
+            padding: 13px;
+
+            border-radius: 7px;
+
+            margin-bottom: 8px;
+
+            border-left:
+                3px solid var(--blue);
+
+            border-top:
+                1px solid #172438;
+
+            border-right:
+                1px solid #172438;
+
+            border-bottom:
+                1px solid #172438;
+        }
+
+        .alert-top {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 8px;
+        }
+
+        .alert-top strong {
+            font-size: 12px;
+        }
+
+        .ip {
+            color: #7f8ea3;
+
+            font-size: 11px;
+
+            font-family: monospace;
+        }
+
+        .badge {
+            display: inline-block;
+
+            padding: 4px 7px;
+
+            border-radius: 5px;
+
+            font-size: 10px;
+
+            margin-right: 7px;
+
+            font-weight: 700;
+        }
+
+        .status {
+            color: #7fa6cf;
+
+            font-size: 11px;
+        }
+
+        .details {
+            color: #65758a;
+
+            font-size: 10px;
+
+            margin-top: 7px;
+        }
+
+        /* ================= DEVICES ================= */
+
+        .device {
+            background: #0a111d;
+
+            padding: 14px;
+
+            border-radius: 7px;
+
+            margin-bottom: 8px;
+
+            border-left:
+                3px solid var(--green);
+
+            border-top:
+                1px solid #172438;
+
+            border-right:
+                1px solid #172438;
+
+            border-bottom:
+                1px solid #172438;
+        }
+
+        .device-top {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+        }
+
+        .device-name {
+            font-weight: 600;
+
+            font-size: 12px;
+        }
+
+        .device-ip {
+            color: #748398;
+
+            font-size: 11px;
+
+            margin-top: 7px;
+
+            font-family: monospace;
+        }
+
+        .device-status {
+            color: #4ade80;
+
+            font-size: 10px;
+        }
+
+        /* ================= AI ================= */
+
+        .ai-box {
+            background:
+                linear-gradient(
+                    145deg,
+                    rgba(15, 30, 51, 0.75),
+                    rgba(9, 17, 29, 0.95)
+                );
+
+            border:
+                1px solid #203552;
+
+            border-radius: 9px;
+
+            padding: 17px;
+        }
+
+        .ai-status {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 14px;
+        }
+
+        .ai-status strong {
+            font-size: 13px;
+        }
+
+        .ai-level {
+            padding: 6px 10px;
+
+            border-radius: 5px;
+
+            font-size: 10px;
+
+            font-weight: 800;
+        }
+
+        .ai-safe {
+            background:
+                rgba(22, 101, 52, 0.55);
+
+            color: #bbf7d0;
+        }
+
+        .ai-warning {
+            background:
+                rgba(133, 77, 14, 0.55);
+
+            color: #fef08a;
+        }
+
+        .ai-danger {
+            background:
+                rgba(127, 29, 29, 0.65);
+
+            color: #fecaca;
+        }
+
+        .ai-text {
+            color: #c6d0dc;
+
+            line-height: 1.6;
+
+            margin-bottom: 15px;
+
+            font-size: 12px;
+        }
+
+        .recommendation {
+            border-top:
+                1px solid #203047;
+
+            padding-top: 14px;
+
+            color: #8997a9;
+
+            line-height: 1.6;
+
+            font-size: 11px;
+        }
+
+        .recommendation strong {
+            color: #7db4ed;
+        }
+
+        .ai-stats {
+            display: grid;
+
+            grid-template-columns:
+                repeat(4, 1fr);
+
+            gap: 7px;
+
+            margin-top: 17px;
+        }
+
+        .ai-stat {
+            background:
+                rgba(15, 25, 41, 0.9);
+
+            border:
+                1px solid #1c2a3e;
+
+            padding: 10px 5px;
+
+            border-radius: 6px;
+
+            text-align: center;
+        }
+
+        .ai-stat span {
+            display: block;
+
+            color: #738196;
+
+            font-size: 8px;
+
+            margin-bottom: 5px;
+        }
+
+        .ai-stat strong {
+            font-size: 16px;
+        }
+
+        /* ================= LOGS ================= */
+
+        .log {
+            background: #0a111d;
+
+            border:
+                1px solid #172438;
+
+            padding: 11px;
+
+            margin-bottom: 7px;
+
+            border-radius: 6px;
+
+            font-size: 11px;
+
+            color: #a9b5c4;
+        }
+
+        .log-time {
+            color: #5fa6e9;
+
+            margin-right: 9px;
+
+            font-family: monospace;
+
+            font-weight: 700;
+        }
+
+        /* ================= HEALTH ================= */
+
+        .health-row {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            padding: 13px 0;
+
+            border-bottom:
+                1px solid #1c293b;
+
+            color: #aeb8c5;
+
+            font-size: 12px;
+        }
+
+        .online {
+            color: #4ade80;
+
+            font-size: 11px;
+
+            font-weight: 600;
+        }
+
+        .loading,
+        .no-results {
+            color: #6f7e91;
+
+            text-align: center;
+
+            padding: 30px;
+
+            font-size: 12px;
+        }
+
+        .error-message {
+            color: #fca5a5;
+
+            background:
+                rgba(127, 29, 29, 0.25);
+
+            border:
+                1px solid
+                rgba(239, 68, 68, 0.2);
+
+            padding: 12px;
+
+            border-radius: 7px;
+
+            font-size: 11px;
+        }
+
+        /* ================= RESPONSIVE ================= */
+
+        @media (max-width: 1100px) {
+
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+
+                padding: 22px;
+            }
+
+            .search {
+                width: 170px;
+            }
+        }
+
+        @media (max-width: 900px) {
+
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin-left: 0;
+
+                padding: 18px;
+            }
+
+            .cards,
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                flex-direction: column;
+
+                align-items: flex-start;
+
+                gap: 15px;
+            }
+
+            .top-right {
+                width: 100%;
+
+                flex-wrap: wrap;
+            }
+
+            .search {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            .ip-row {
+                grid-template-columns: 1fr;
+            }
+
+            .ai-stats {
+                grid-template-columns:
+                    repeat(2, 1fr);
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <h2>🛡 DarkTrace X</h2>
+
+            <p>AI Threat Intelligence</p>
+
+            <div class="brand-status">
+
+                <span></span>
+
+                SOC ENGINE ONLINE
+
+            </div>
+
+        </div>
+
+        <ul class="menu">
+
+            <li class="active">
+                🛡 Dashboard
+            </li>
+
+            <li>
+                📡 Monitoring
+            </li>
+
+            <li>
+                🧠 Intelligence
+            </li>
+
+            <li>
+                🤖 AI Analysis
+            </li>
+
+            <li>
+                📊 Reports
+            </li>
+
+            <li>
+                ⚙ Settings
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main">
+
+        <!-- ================= TOP BAR ================= -->
+
+        <div class="topbar">
+
+            <div class="title">
+
+                <h1>
+                    Security Operations Center
+                </h1>
+
+                <p>
+                    AI-Powered Cyber Threat Monitoring & Response Platform
+                </p>
+
+            </div>
+
+            <div class="top-right">
+
+                <input
+                    class="search"
+                    id="searchBox"
+                    type="text"
+                    placeholder="Search threat, IP, severity..."
+                >
+
+                <span class="notification">
+
+                    🔔
+
+                    <span
+                        class="notification-count"
+                        id="notificationCount">
+
+                        0
+
+                    </span>
+
+                </span>
+
+                <span class="user">
+
+                    👤 Ayushi
+
+                </span>
+
+                <span
+                    class="clock"
+                    id="clock">
+
+                    00:00:00
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ================= STAT CARDS ================= -->
+
+        <section class="cards">
+
+            <div class="card">
+
+                <span class="stat-icon">
+                    🔥
+                </span>
+
+                <div class="card-title">
+                    Active Threats
+                </div>
+
+                <div
+                    class="card-number"
+                    id="threatCount">
+
+                    0
+
+                </div>
+
+                <div class="card-info">
+                    Detected security events
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <span class="stat-icon">
+                    🛡️
+                </span>
+
+                <div class="card-title">
+                    Protected Devices
+                </div>
+
+                <div
+                    class="card-number"
+                    id="deviceCount">
+
+                    0
+
+                </div>
+
+                <div class="card-info">
+                    Monitored endpoints
+                </div>
+
+            </div>
+
+
+            <div class="card">
+
+                <span class="stat-icon">
+                    ⚠️
+                </span>
+
+                <div class="card-title">
+                    Risk Score
+                </div>
+
+                <div
+                    class="card-number"
+                    id="riskScore">
+
+                    0%
+
+                </div>
+
+                <div class="card-info">
+                    Current security posture
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= GRID ================= -->
+
+        <section class="grid">
+
+
+            <!-- ================= THREAT ANALYTICS ================= -->
+
+            <div class="box">
+
+                <div class="section-header">
+
+                    <h2>
+                        📈 Threat Analytics
+                    </h2>
+
+                    <span class="section-tag">
+                        LIVE DATA
+                    </span>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas id="threatChart"></canvas>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= ATTACK SOURCE INTELLIGENCE ================= -->
+
+            <div class="box">
+
+                <div class="section-header">
+
+                    <h2>
+                        🌍 Attack Source Intelligence
+                    </h2>
+
+                    <span class="section-tag">
+                        THREAT FEED
+                    </span>
+
+                </div>
+
+                <div
+                    class="attack-list"
+                    id="attackContainer">
+
+                    <p class="loading">
+                        Loading attack intelligence...
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= RECENT ALERTS ================= -->
+
+            <div class="box alerts">
+
+                <div class="section-header">
+
+                    <h2>
+                        🚨 Recent Alerts
+                    </h2>
+
+                    <span class="section-tag">
+                        24/7 MONITORING
+                    </span>
+
+                </div>
+
+                <div id="alertsContainer">
+
+                    <p class="loading">
+                        Loading threat data...
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= PROTECTED DEVICES ================= -->
+
+            <div class="box devices">
+
+                <div class="section-header">
+
+                    <h2>
+                        🖥 Protected Devices
+                    </h2>
+
+                    <span class="section-tag">
+                        ENDPOINTS
+                    </span>
+
+                </div>
+
+                <div id="devicesContainer">
+
+                    <p class="loading">
+                        Loading devices...
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= AI SECURITY ANALYST ================= -->
+
+            <div class="box">
+
+                <div class="section-header">
+
+                    <h2>
+                        🤖 AI Security Analyst
+                    </h2>
+
+                    <span class="section-tag">
+                        AI ENGINE
+                    </span>
+
+                </div>
+
+                <div class="ai-box">
+
+                    <div class="ai-status">
+
+                        <strong>
+                            AI Threat Assessment
+                        </strong>
+
+                        <span
+                            id="aiLevel"
+                            class="ai-level ai-safe">
+
+                            ANALYZING
+
+                        </span>
+
+                    </div>
+
+                    <div
+                        id="aiMessage"
+                        class="ai-text">
+
+                        AI engine is analyzing the current security environment...
+
+                    </div>
+
+                    <div class="recommendation">
+
+                        <strong>
+                            🛡 Recommended Action
+                        </strong>
+
+                        <br>
+
+                        <span id="aiRecommendation">
+
+                            Waiting for AI analysis...
+
+                        </span>
+
+                    </div>
+
+                    <div class="ai-stats">
+
+                        <div class="ai-stat">
+
+                            <span>
+                                CRITICAL
+                            </span>
+
+                            <strong id="criticalCount">
+                                0
+                            </strong>
+
+                        </div>
+
+                        <div class="ai-stat">
+
+                            <span>
+                                HIGH
+                            </span>
+
+                            <strong id="highCount">
+                                0
+                            </strong>
+
+                        </div>
+
+                        <div class="ai-stat">
+
+                            <span>
+                                MEDIUM
+                            </span>
+
+                            <strong id="mediumCount">
+                                0
+                            </strong>
+
+                        </div>
+
+                        <div class="ai-stat">
+
+                            <span>
+                                LOW
+                            </span>
+
+                            <strong id="lowCount">
+                                0
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= LIVE SECURITY LOGS ================= -->
+
+            <div class="box">
+
+                <div class="section-header">
+
+                    <h2>
+                        📜 Live Security Logs
+                    </h2>
+
+                    <span class="section-tag">
+                        SYSTEM
+                    </span>
+
+                </div>
+
+                <div id="logs">
+
+                    <div class="log">
+
+                        <span class="log-time">
+                            SYSTEM
+                        </span>
+
+                        Monitoring engine initialized.
+
+                    </div>
+
+                    <div class="log">
+
+                        <span class="log-time">
+                            DATABASE
+                        </span>
+
+                        MySQL connection ready.
+
+                    </div>
+
+                    <div class="log">
+
+                        <span class="log-time">
+                            AI ENGINE
+                        </span>
+
+                        AI threat analysis engine ready.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= SYSTEM HEALTH ================= -->
+
+            <div class="box">
+
+                <div class="section-header">
+
+                    <h2>
+                        ❤️ System Health
+                    </h2>
+
+                    <span class="section-tag">
+                        STATUS
+                    </span>
+
+                </div>
+
+                <div class="health-row">
+
+                    <span>
+                        CPU Usage
+                    </span>
+
+                    <span>
+                        32%
+                    </span>
+
+                </div>
+
+                <div class="health-row">
+
+                    <span>
+                        RAM Usage
+                    </span>
+
+                    <span>
+                        48%
+                    </span>
+
+                </div>
+
+                <div class="health-row">
+
+                    <span>
+                        Firewall
+                    </span>
+
+                    <span class="online">
+                        ● ONLINE
+                    </span>
+
+                </div>
+
+                <div class="health-row">
+
+                    <span>
+                        Database
+                    </span>
+
+                    <span class="online">
+                        ● CONNECTED
+                    </span>
+
+                </div>
+
+                <div class="health-row">
+
+                    <span>
+                        AI Engine
+                    </span>
+
+                    <span class="online">
+                        ● RUNNING
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script>
+
+        let allThreats = [];
+
+        let threatChart = null;
+
+
+        /* ================= CLOCK ================= */
+
+        function updateClock() {
+
+            const now = new Date();
+
+            document.getElementById("clock").textContent =
+                now.toLocaleTimeString();
+
+        }
+
+        updateClock();
+
+        setInterval(updateClock, 1000);
+
+
+        /* ================= DASHBOARD ================= */
+
+        async function loadDashboard() {
+
+            try {
+
+                const response =
+                    await fetch("/api/dashboard");
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Dashboard API error"
+                    );
+
+                }
+
+                const data =
+                    await response.json();
+
+
+                allThreats =
+                    data.threats || [];
+
+
+                document.getElementById(
+                    "threatCount"
+                ).textContent =
+                    data.threat_count ??
+                    allThreats.length;
+
+
+                document.getElementById(
+                    "deviceCount"
+                ).textContent =
+                    data.device_count ??
+                    (data.devices || []).length;
+
+
+                document.getElementById(
+                    "riskScore"
+                ).textContent =
+                    (data.risk_score ?? 0) + "%";
+
+
+                document.getElementById(
+                    "notificationCount"
+                ).textContent =
+                    allThreats.length;
+
+
+                displayAlerts(allThreats);
+
+                displayDevices(
+                    data.devices || []
+                );
+
+                displayAttackSources(
+                    allThreats
+                );
+
+                createThreatChart(
+                    data.statistics || []
+                );
+
+                loadAIAnalysis();
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "Dashboard error:",
+                    error
+                );
+
+                document.getElementById(
+                    "alertsContainer"
+                ).innerHTML = `
+
+                    <div class="error-message">
+
+                        Unable to load dashboard data.
+
+                        Check Flask server and API.
+
+                    </div>
+
+                `;
+
+            }
+
+        }
+
+
+        /* ================= ATTACK SOURCES ================= */
+
+        function displayAttackSources(threats) {
+
+            const container =
+                document.getElementById(
+                    "attackContainer"
+                );
+
+            container.innerHTML = "";
+
+
+            if (
+                !threats ||
+                threats.length === 0
+            ) {
+
+                container.innerHTML = `
+
+                    <p class="no-results">
+
+                        No attack sources detected.
+
+                    </p>
+
+                `;
+
+                return;
+            }
+
+
+            threats.forEach(
+                function(threat, index) {
+
+                    const card =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    const severity =
+                        String(
+                            threat.severity ||
+                            "LOW"
+                        ).toLowerCase();
+
+
+                    card.className =
+                        "attack-card " +
+                        severity +
+                        "-threat";
+
+
+                    card.innerHTML = `
+
+                        <div class="attack-header">
+
+                            <span class="attack-type">
+
+                                🚨
+
+                                ${escapeHtml(
+                                    threat.threat_type ||
+                                    "Unknown Threat"
+                                )}
+
+                            </span>
+
+                            <span
+                                class="attack-severity ${severity}">
+
+                                ${escapeHtml(
+                                    threat.severity ||
+                                    "LOW"
+                                )}
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="ip-row">
+
+                            <div class="ip-box">
+
+                                <span class="ip-label">
+
+                                    SOURCE IP
+
+                                </span>
+
+                                <span class="ip-value">
+
+                                    ${escapeHtml(
+                                        threat.source_ip ||
+                                        "Unknown"
+                                    )}
+
+                                </span>
+
+                            </div>
+
+
+                            <div class="ip-box">
+
+                                <span class="ip-label">
+
+                                    DESTINATION IP
+
+                                </span>
+
+                                <span class="ip-value">
+
+                                    ${escapeHtml(
+                                        threat.destination_ip ||
+                                        "Unknown"
+                                    )}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="protocol">
+
+                            Protocol:
+
+                            ${escapeHtml(
+                                threat.protocol ||
+                                "Unknown"
+                            )}
+
+                            &nbsp; | &nbsp;
+
+                            Status:
+
+                            ${escapeHtml(
+                                threat.status ||
+                                "Detected"
+                            )}
+
+                        </div>
+
+
+                        <button
+                            class="mitigate-btn"
+                            onclick="mitigateThreat(${index}, this)">
+
+                            🛡 MITIGATE THREAT
+
+                        </button>
+
+
+                        <div
+                            class="mitigation-result"
+                            id="result-${index}">
+
+                        </div>
+
+                    `;
+
+
+                    container.appendChild(card);
+
+                }
+            );
+
+        }
+
+
+        /* ================= MITIGATION ================= */
+
+        async function mitigateThreat(
+            index,
+            button
+        ) {
+
+            const threat =
+                allThreats[index];
+
+
+            if (!threat) {
+
+                alert(
+                    "Threat information not available."
+                );
+
+                return;
+            }
+
+
+            const confirmed =
+                confirm(
+                    "Start simulated mitigation for this threat?"
+                );
+
+
+            if (!confirmed) {
+
+                return;
+            }
+
+
+            button.disabled = true;
+
+            button.textContent =
+                "⏳ MITIGATING...";
+
+
+            const resultBox =
+                document.getElementById(
+                    "result-" + index
+                );
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/mitigate",
+                        {
+
+                            method: "POST",
+
+                            headers: {
+
+                                "Content-Type":
+                                    "application/json"
+
+                            },
+
+                            /* IMPORTANT:
+                               threat.id is now
+                               sent to Flask
+                            */
+
+                            body: JSON.stringify({
+
+                                id:
+                                    threat.id,
+
+                                threat_type:
+                                    threat.threat_type,
+
+                                source_ip:
+                                    threat.source_ip,
+
+                                destination_ip:
+                                    threat.destination_ip,
+
+                                severity:
+                                    threat.severity,
+
+                                protocol:
+                                    threat.protocol
+
+                            })
+
+                        }
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                resultBox.style.display =
+                    "block";
+
+
+                if (result.success) {
+
+                    resultBox.innerHTML = `
+
+                        ✅
+
+                        <strong>
+
+                            ${escapeHtml(
+                                result.action ||
+                                "MITIGATION COMPLETE"
+                            )}
+
+                        </strong>
+
+                        <br>
+
+                        ${escapeHtml(
+                            result.message ||
+                            "IP block simulation completed successfully."
+                        )}
+
+                        <br><br>
+
+                        Mode:
+
+                        ${escapeHtml(
+                            result.mode ||
+                            "SIMULATION"
+                        )}
+
+                    `;
+
+
+                    button.textContent =
+                        "✅ MITIGATION COMPLETE";
+
+
+                    addLog(
+                        "MITIGATION",
+                        "IP block simulation completed for " +
+                        (
+                            threat.source_ip ||
+                            "unknown IP"
+                        )
+                    );
+
+
+                    /*
+                        Update the local
+                        threat status too.
+                    */
+
+                    threat.status =
+                        "MITIGATED";
+
+                }
+
+                else {
+
+                    resultBox.innerHTML = `
+
+                        ❌
+
+                        ${escapeHtml(
+                            result.message ||
+                            "Mitigation failed."
+                        )}
+
+                    `;
+
+
+                    button.disabled =
+                        false;
+
+
+                    button.textContent =
+                        "🛡 MITIGATE THREAT";
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "Mitigation error:",
+                    error
+                );
+
+
+                resultBox.style.display =
+                    "block";
+
+
+                resultBox.innerHTML = `
+
+                    ❌ Unable to connect to
+                    mitigation service.
+
+                `;
+
+
+                button.disabled =
+                    false;
+
+
+                button.textContent =
+                    "🛡 MITIGATE THREAT";
+
+            }
+
+        }
+
+
+        /* ================= ALERTS ================= */
+
+        function displayAlerts(threats) {
+
+            const container =
+                document.getElementById(
+                    "alertsContainer"
+                );
+
+
+            container.innerHTML = "";
+
+
+            if (
+                !threats ||
+                threats.length === 0
+            ) {
+
+                container.innerHTML = `
+
+                    <p class="no-results">
+
+                        No threats detected.
+
+                    </p>
+
+                `;
+
+                return;
+
+            }
+
+
+            threats.forEach(
+                function(threat) {
+
+                    const alert =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    alert.className =
+                        "alert";
+
+
+                    const severity =
+                        String(
+                            threat.severity ||
+                            "LOW"
+                        ).toLowerCase();
+
+
+                    alert.innerHTML = `
+
+                        <div class="alert-top">
+
+                            <strong>
+
+                                ${escapeHtml(
+                                    threat.threat_type ||
+                                    "Unknown Threat"
+                                )}
+
+                            </strong>
+
+
+                            <span class="ip">
+
+                                ${escapeHtml(
+                                    threat.source_ip ||
+                                    "Unknown IP"
+                                )}
+
+                            </span>
+
+                        </div>
+
+
+                        <div>
+
+                            <span
+                                class="badge ${severity}">
+
+                                ${escapeHtml(
+                                    threat.severity ||
+                                    "LOW"
+                                )}
+
+                            </span>
+
+
+                            <span class="status">
+
+                                ${escapeHtml(
+                                    threat.status ||
+                                    "Detected"
+                                )}
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="details">
+
+                            Protocol:
+
+                            ${escapeHtml(
+                                threat.protocol ||
+                                "Unknown"
+                            )}
+
+                            &nbsp; | &nbsp;
+
+                            ${escapeHtml(
+                                threat.time_detected ||
+                                ""
+                            )}
+
+                        </div>
+
+                    `;
+
+
+                    container.appendChild(
+                        alert
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* ================= DEVICES ================= */
+
+        function displayDevices(devices) {
+
+            const container =
+                document.getElementById(
+                    "devicesContainer"
+                );
+
+
+            container.innerHTML = "";
+
+
+            if (
+                !devices ||
+                devices.length === 0
+            ) {
+
+                container.innerHTML = `
+
+                    <p class="no-results">
+
+                        No protected devices found.
+
+                    </p>
+
+                `;
+
+                return;
+
+            }
+
+
+            devices.forEach(
+                function(device) {
+
+                    const deviceBox =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    deviceBox.className =
+                        "device";
+
+
+                    const name =
+                        device.name ||
+                        device.device_name ||
+                        "Unknown Device";
+
+
+                    const ip =
+                        device.ip_address ||
+                        device.ip ||
+                        "Unknown IP";
+
+
+                    const status =
+                        device.status ||
+                        "Protected";
+
+
+                    deviceBox.innerHTML = `
+
+                        <div class="device-top">
+
+                            <span class="device-name">
+
+                                🖥
+
+                                ${escapeHtml(name)}
+
+                            </span>
+
+
+                            <span class="device-status">
+
+                                ●
+
+                                ${escapeHtml(status)}
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="device-ip">
+
+                            IP Address:
+
+                            ${escapeHtml(ip)}
+
+                        </div>
+
+                    `;
+
+
+                    container.appendChild(
+                        deviceBox
+                    );
+
+                }
+            );
+
+        }
+
+
+        /* ================= SEARCH ================= */
+
+        document
+            .getElementById("searchBox")
+            .addEventListener(
+                "input",
+                function() {
+
+                    const search =
+                        this.value
+                            .toLowerCase()
+                            .trim();
+
+
+                    if (search === "") {
+
+                        displayAlerts(
+                            allThreats
+                        );
+
+                        return;
+
+                    }
+
+
+                    const filtered =
+                        allThreats.filter(
+                            function(threat) {
+
+                                const text = (
+
+                                    String(
+                                        threat.threat_type ||
+                                        ""
+                                    ) +
+
+                                    " " +
+
+                                    String(
+                                        threat.source_ip ||
+                                        ""
+                                    ) +
+
+                                    " " +
+
+                                    String(
+                                        threat.destination_ip ||
+                                        ""
+                                    ) +
+
+                                    " " +
+
+                                    String(
+                                        threat.severity ||
+                                        ""
+                                    ) +
+
+                                    " " +
+
+                                    String(
+                                        threat.status ||
+                                        ""
+                                    )
+
+                                ).toLowerCase();
+
+
+                                return text.includes(
+                                    search
+                                );
+
+                            }
+                        );
+
+
+                    displayAlerts(
+                        filtered
+                    );
+
+                }
+            );
+
+
+        /* ================= CHART ================= */
+
+        function createThreatChart(
+            statistics
+        ) {
+
+            const labels = [];
+
+            const values = [];
+
+
+            if (
+                Array.isArray(statistics)
+            ) {
+
+                statistics.forEach(
+                    function(item) {
+
+                        labels.push(
+                            item.threat_type ||
+                            "Unknown"
+                        );
+
+
+                        values.push(
+                            item.total || 0
+                        );
+
+                    }
+                );
+
+            }
+
+
+            const canvas =
+                document.getElementById(
+                    "threatChart"
+                );
+
+
+            if (!canvas) {
+
+                return;
+
+            }
+
+
+            if (threatChart) {
+
+                threatChart.destroy();
+
+            }
+
+
+            threatChart =
+                new Chart(
+                    canvas,
+                    {
+
+                        type: "bar",
+
+                        data: {
+
+                            labels: labels,
+
+                            datasets: [
+
+                                {
+
+                                    label:
+                                        "Detected Threats",
+
+                                    data:
+                                        values,
+
+                                    borderWidth:
+                                        1,
+
+                                    borderRadius:
+                                        5,
+
+                                    maxBarThickness:
+                                        42
+
+                                }
+
+                            ]
+
+                        },
+
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio:
+                                false,
+
+                            plugins: {
+
+                                legend: {
+
+                                    labels: {
+
+                                        color:
+                                            "#9aa8ba"
+
+                                    }
+
+                                }
+
+                            },
+
+
+                            scales: {
+
+                                x: {
+
+                                    ticks: {
+
+                                        color:
+                                            "#7d8da1"
+
+                                    },
+
+                                    grid: {
+
+                                        color:
+                                            "rgba(100,120,150,0.08)"
+
+                                    }
+
+                                },
+
+
+                                y: {
+
+                                    beginAtZero:
+                                        true,
+
+                                    ticks: {
+
+                                        precision:
+                                            0,
+
+                                        color:
+                                            "#7d8da1"
+
+                                    },
+
+                                    grid: {
+
+                                        color:
+                                            "rgba(100,120,150,0.08)"
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+                );
+
+        }
+
+
+        /* ================= AI ANALYSIS ================= */
+
+        async function loadAIAnalysis() {
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/api/ai-analysis"
+                    );
+
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "AI API error"
+                    );
+
+                }
+
+
+                const data =
+                    await response.json();
+
+
+                document.getElementById(
+                    "aiMessage"
+                ).textContent =
+                    data.message ||
+                    "AI analysis completed.";
+
+
+                document.getElementById(
+                    "aiRecommendation"
+                ).textContent =
+                    data.recommendation ||
+                    "Continue monitoring the environment.";
+
+
+                const statistics =
+                    data.statistics || {};
+
+
+                document.getElementById(
+                    "criticalCount"
+                ).textContent =
+                    statistics.critical ?? 0;
+
+
+                document.getElementById(
+                    "highCount"
+                ).textContent =
+                    statistics.high ?? 0;
+
+
+                document.getElementById(
+                    "mediumCount"
+                ).textContent =
+                    statistics.medium ?? 0;
+
+
+                document.getElementById(
+                    "lowCount"
+                ).textContent =
+                    statistics.low ?? 0;
+
+
+                const level =
+                    document.getElementById(
+                        "aiLevel"
+                    );
+
+
+                const riskLevel =
+                    String(
+                        data.risk_level ||
+                        "ANALYZING"
+                    ).toUpperCase();
+
+
+                level.textContent =
+                    riskLevel;
+
+
+                level.className =
+                    "ai-level";
+
+
+                if (
+
+                    riskLevel ===
+                    "CRITICAL" ||
+
+                    riskLevel ===
+                    "HIGH"
+
+                ) {
+
+                    level.classList.add(
+                        "ai-danger"
+                    );
+
+                }
+
+                else if (
+                    riskLevel ===
+                    "MEDIUM"
+                ) {
+
+                    level.classList.add(
+                        "ai-warning"
+                    );
+
+                }
+
+                else {
+
+                    level.classList.add(
+                        "ai-safe"
+                    );
+
+                }
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "AI error:",
+                    error
+                );
+
+            }
+
+        }
+
+
+        /* ================= LOGGING ================= */
+
+        function addLog(
+            type,
+            message
+        ) {
+
+            const logs =
+                document.getElementById(
+                    "logs"
+                );
+
+
+            const log =
+                document.createElement(
+                    "div"
+                );
+
+
+            log.className =
+                "log";
+
+
+            log.innerHTML = `
+
+                <span class="log-time">
+
+                    ${escapeHtml(type)}
+
+                </span>
+
+                ${escapeHtml(message)}
+
+            `;
+
+
+            logs.prepend(log);
+
+        }
+
+
+        /* ================= SECURITY ================= */
+
+        function escapeHtml(value) {
+
+            return String(value)
+
+                .replace(
+                    /&/g,
+                    "&amp;"
+                )
+
+                .replace(
+                    /</g,
+                    "&lt;"
+                )
+
+                .replace(
+                    />/g,
+                    "&gt;"
+                )
+
+                .replace(
+                    /"/g,
+                    "&quot;"
+                )
+
+                .replace(
+                    /'/g,
+                    "&#039;"
+                );
+
+        }
+
+
+        /* ================= START ================= */
+
+        loadDashboard();
+
+
+        /* ================= AUTO REFRESH ================= */
+
+        setInterval(
+            loadDashboard,
+            30000
+        );
+
+    </script>
+
+</body>
+</html>

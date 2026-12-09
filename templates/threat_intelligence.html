@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>DarkTrace X | Threat Intelligence</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #080d18;
+    color: #e5e7eb;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1500px;
+    margin: auto;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header h1 {
+    font-size: 27px;
+    color: #60a5fa;
+}
+
+.header p {
+    color: #94a3b8;
+    margin-top: 8px;
+}
+
+.back-btn {
+    background: #172554;
+    color: #93c5fd;
+    padding: 11px 18px;
+    text-decoration: none;
+    border-radius: 7px;
+    border: 1px solid #2563eb;
+}
+
+.back-btn:hover {
+    background: #1e40af;
+    color: white;
+}
+
+.status {
+    color: #4ade80;
+    margin-bottom: 22px;
+    font-size: 13px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: #111827;
+    border: 1px solid #263449;
+    border-radius: 10px;
+    padding: 22px;
+}
+
+.card p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.card h2 {
+    font-size: 30px;
+    margin-top: 12px;
+    color: #60a5fa;
+}
+
+.section {
+    background: #111827;
+    border: 1px solid #263449;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.section h2 {
+    color: #60a5fa;
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 950px;
+}
+
+th, td {
+    padding: 14px;
+    border-bottom: 1px solid #263449;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    color: #93c5fd;
+    background: #172033;
+}
+
+td {
+    color: #cbd5e1;
+}
+
+tr:hover {
+    background: #172033;
+}
+
+.badge {
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.CRITICAL {
+    color: #fca5a5;
+    background: #450a0a;
+}
+
+.HIGH {
+    color: #fdba74;
+    background: #431407;
+}
+
+.MEDIUM {
+    color: #fde68a;
+    background: #422006;
+}
+
+.LOW {
+    color: #86efac;
+    background: #052e16;
+}
+
+.PUBLIC {
+    color: #fca5a5;
+}
+
+.PRIVATE {
+    color: #86efac;
+}
+
+.LOOPBACK {
+    color: #93c5fd;
+}
+
+.SPECIAL {
+    color: #fde68a;
+}
+
+.intel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 15px;
+}
+
+.intel-card {
+    background: #0b1220;
+    border: 1px solid #263449;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.intel-card h3 {
+    color: #60a5fa;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+.intel-card p {
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 8px;
+}
+
+.score {
+    font-size: 25px;
+    font-weight: bold;
+    color: #f87171;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 20px;
+}
+
+.empty {
+    color: #94a3b8;
+    padding: 25px;
+    text-align: center;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    .header h1 {
+        font-size: 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>🧠 THREAT INTELLIGENCE CENTER</h1>
+            <p>DarkTrace X | IP Reputation & Threat Analysis</p>
+        </div>
+
+        <a href="/dashboard" class="back-btn">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    <div class="status">
+        ● LOCAL INTELLIGENCE ENGINE ACTIVE
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Total Analyzed Threats</p>
+            <h2>{{ total_threats }}</h2>
+        </div>
+
+        <div class="card">
+            <p>Critical Threats</p>
+            <h2>
+                {{ threats | selectattr('severity', 'equalto', 'CRITICAL') | list | length }}
+            </h2>
+        </div>
+
+        <div class="card">
+            <p>High Severity Threats</p>
+            <h2>
+                {{ threats | selectattr('severity', 'equalto', 'HIGH') | list | length }}
+            </h2>
+        </div>
+
+        <div class="card">
+            <p>Public IP Addresses</p>
+            <h2>
+                {{ threats | selectattr('ip_intelligence.classification', 'equalto', 'PUBLIC') | list | length }}
+            </h2>
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>🌐 IP Intelligence Analysis</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Source IP</th>
+                        <th>Destination IP</th>
+                        <th>Classification</th>
+                        <th>Severity</th>
+                        <th>Risk Score</th>
+                        <th>Network Context</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for threat in threats %}
+
+                    <tr>
+                        <td>{{ threat.source_ip or 'N/A' }}</td>
+
+                        <td>{{ threat.destination_ip or 'N/A' }}</td>
+
+                        <td>
+                            <strong class="{{ threat.ip_intelligence.classification }}">
+                                {{ threat.ip_intelligence.classification or 'UNKNOWN' }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            <span class="badge {{ threat.severity | upper }}">
+                                {{ threat.severity or 'UNKNOWN' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ threat.ip_intelligence.risk_score | default('N/A') }}
+                        </td>
+
+                        <td>
+                            {{ threat.ip_intelligence.network_context | default('Unavailable') }}
+                        </td>
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No threat records available.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>🔍 Threat Intelligence Reports</h2>
+
+        <div class="intel-grid">
+
+        {% for threat in threats %}
+
+            <div class="intel-card">
+
+                <h3>⚠ {{ threat.threat_type or 'Unknown Threat' }}</h3>
+
+                <p>
+                    <strong>Source IP:</strong>
+                    {{ threat.source_ip or 'N/A' }}
+                </p>
+
+                <p>
+                    <strong>Category:</strong>
+                    {{ threat.intelligence.category }}
+                </p>
+
+                <p>
+                    <strong>Attack Vector:</strong>
+                    {{ threat.intelligence.attack_vector }}
+                </p>
+
+                <p>
+                    <strong>Impact:</strong>
+                    {{ threat.intelligence.impact }}
+                </p>
+
+                <p>
+                    <strong>Defense:</strong>
+                    {{ threat.intelligence.defense }}
+                </p>
+
+                <p>
+                    <strong>Risk Score:</strong>
+                    <span class="score">
+                        {{ threat.ip_intelligence.risk_score | default('N/A') }}
+                    </span>
+                </p>
+
+                <p>
+                    <strong>Recommendation:</strong>
+                    {{ threat.ip_intelligence.recommendation | default('Further investigation required.') }}
+                </p>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty">No intelligence reports available.</p>
+
+        {% endfor %}
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        DARKTRACE X | INTELLIGENT CYBER DEFENSE SYSTEM
+        <br><br>
+        Local IP Intelligence Engine | Threat Feed Enrichment
+    </div>
+
+</div>
+
+</body>
+</html>

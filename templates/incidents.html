@@ -1,0 +1,463 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkTrace X | Incident Management</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050b16;
+            color: #e5edf7;
+            font-family: Arial, sans-serif;
+            padding: 30px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #20d9f5;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #8498b2;
+            margin-top: 8px;
+        }
+
+        .back {
+            color: #20d9f5;
+            text-decoration: none;
+        }
+
+        .notice {
+            background: #30200b;
+            border: 1px solid #a66a17;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #ffc66d;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #101c2c;
+            padding: 22px;
+            border-radius: 10px;
+            border: 1px solid #20334a;
+        }
+
+        .card p {
+            color: #9aacc2;
+        }
+
+        .card h2 {
+            font-size: 30px;
+            margin-top: 12px;
+            color: #20d9f5;
+        }
+
+        .table-container {
+            background: #101c2c;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        input, select {
+            background: #081322;
+            color: #e5edf7;
+            border: 1px solid #26384e;
+            padding: 12px;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        input:focus, select:focus {
+            border-color: #20d9f5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 1000px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #26384e;
+        }
+
+        th {
+            color: #20d9f5;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        td {
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #17283c;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 11px;
+        }
+
+        .CRITICAL {
+            color: #ff6575;
+            background: #401923;
+        }
+
+        .HIGH {
+            color: #ffad55;
+            background: #402b16;
+        }
+
+        .MEDIUM {
+            color: #f4df65;
+            background: #393416;
+        }
+
+        .LOW {
+            color: #57e5a1;
+            background: #123b2b;
+        }
+
+        .status {
+            color: #20d9f5;
+            background: #102d40;
+        }
+
+        .status-BLOCKED,
+        .status-MITIGATED,
+        .status-RESOLVED {
+            color: #57e5a1;
+            background: #123b2b;
+        }
+
+        .status-UNDER-INVESTIGATION {
+            color: #ffad55;
+            background: #402b16;
+        }
+
+        .status-DETECTED,
+        .status-ACTIVE {
+            color: #ff6575;
+            background: #401923;
+        }
+
+        .status-MONITORING {
+            color: #f4df65;
+            background: #393416;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #9aacc2;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: #647b96;
+            font-size: 12px;
+        }
+
+        .reset-btn {
+            background: #102d40;
+            color: #20d9f5;
+            border: 1px solid #20d9f5;
+            padding: 12px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            background: #16445c;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>DARKTRACE X</h1>
+        <p class="subtitle">
+            Security Operations Center | Incident Management
+        </p>
+    </div>
+
+    <a class="back" href="/dashboard">
+        ← Back to Dashboard
+    </a>
+</header>
+
+<div class="notice">
+    LAB ENVIRONMENT: Threat records may contain simulated security events.
+</div>
+
+<section class="cards">
+
+    <div class="card">
+        <p>Total Threat Records</p>
+        <h2>{{ threats|length if threats else 0 }}</h2>
+    </div>
+
+    <div class="card">
+        <p>Critical Threats</p>
+        <h2>
+            {{ threats|selectattr("severity", "equalto", "CRITICAL")|list|length if threats else 0 }}
+        </h2>
+    </div>
+
+    <div class="card">
+        <p>Unresolved Threats</p>
+        <h2>
+            {{ threats|rejectattr("status", "in", ["MITIGATED", "BLOCKED", "RESOLVED"])|list|length if threats else 0 }}
+        </h2>
+    </div>
+
+</section>
+
+<section class="table-container">
+
+    <h2>Incident Intelligence</h2>
+
+    <div class="toolbar">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search IP, threat type or incident ID..."
+        >
+
+        <select id="severityFilter">
+            <option value="">All Severities</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+        </select>
+
+        <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="DETECTED">Detected</option>
+            <option value="ACTIVE">Active</option>
+            <option value="UNDER INVESTIGATION">Under Investigation</option>
+            <option value="MONITORING">Monitoring</option>
+            <option value="MITIGATED">Mitigated</option>
+            <option value="BLOCKED">Blocked</option>
+            <option value="RESOLVED">Resolved</option>
+        </select>
+
+        <button class="reset-btn" onclick="resetFilters()">
+            Reset Filters
+        </button>
+
+    </div>
+
+    <table id="incidentTable">
+
+        <thead>
+            <tr>
+                <th>Incident ID</th>
+                <th>Threat Type</th>
+                <th>Source IP</th>
+                <th>Destination IP</th>
+                <th>Protocol</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Detection Time</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% if threats %}
+
+                {% for threat in threats %}
+
+                    {% set severity = (threat.severity or "LOW")|upper %}
+                    {% set status = (threat.status or "UNKNOWN")|upper %}
+                    {% set status_class = status|replace(" ", "-") %}
+
+                    <tr class="incident-row"
+                        data-severity="{{ severity }}"
+                        data-status="{{ status }}">
+
+                        <td>INC-{{ "%04d"|format(threat.id|int) }}</td>
+
+                        <td>{{ threat.threat_type or "Unknown" }}</td>
+
+                        <td>{{ threat.source_ip or "N/A" }}</td>
+
+                        <td>{{ threat.destination_ip or "N/A" }}</td>
+
+                        <td>{{ threat.protocol or "N/A" }}</td>
+
+                        <td>
+                            <span class="badge {{ severity }}">
+                                {{ severity }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge status status-{{ status_class }}">
+                                {{ status }}
+                            </span>
+                        </td>
+
+                        <td>{{ threat.time_detected or "N/A" }}</td>
+
+                    </tr>
+
+                {% endfor %}
+
+            {% else %}
+
+                <tr>
+                    <td colspan="8" class="empty">
+                        No incident records found.
+                    </td>
+                </tr>
+
+            {% endif %}
+
+        </tbody>
+
+    </table>
+
+    <p id="resultCount" class="footer"></p>
+
+    <p class="footer">
+        DarkTrace X | Intelligent Cyber Threat Monitoring Platform
+    </p>
+
+</section>
+
+<script>
+
+    const searchInput = document.getElementById("searchInput");
+    const severityFilter = document.getElementById("severityFilter");
+    const statusFilter = document.getElementById("statusFilter");
+
+    const rows = document.querySelectorAll(".incident-row");
+    const resultCount = document.getElementById("resultCount");
+
+    function filterIncidents() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedSeverity = severityFilter.value.toUpperCase();
+        const selectedStatus = statusFilter.value.toUpperCase();
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            const rowText = row.innerText.toLowerCase();
+
+            const rowSeverity = row.dataset.severity.toUpperCase();
+            const rowStatus = row.dataset.status.toUpperCase();
+
+            const matchesSearch = rowText.includes(searchValue);
+
+            const matchesSeverity =
+                selectedSeverity === "" ||
+                rowSeverity === selectedSeverity;
+
+            const matchesStatus =
+                selectedStatus === "" ||
+                rowStatus === selectedStatus;
+
+            if (matchesSearch && matchesSeverity && matchesStatus) {
+
+                row.style.display = "";
+                visibleCount++;
+
+            } else {
+
+                row.style.display = "none";
+
+            }
+
+        });
+
+        resultCount.textContent =
+            "Showing " + visibleCount + " of " + rows.length + " incidents.";
+
+    }
+
+    function resetFilters() {
+
+        searchInput.value = "";
+        severityFilter.value = "";
+        statusFilter.value = "";
+
+        filterIncidents();
+
+    }
+
+    searchInput.addEventListener("input", filterIncidents);
+
+    severityFilter.addEventListener("change", filterIncidents);
+
+    statusFilter.addEventListener("change", filterIncidents);
+
+    filterIncidents();
+
+</script>
+
+</body>
+</html>

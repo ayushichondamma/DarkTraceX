@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Forensics | DarkTrace X</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: #070b14; color: #e5e7eb; padding: 30px; }
+        h1 { color: #60a5fa; margin-bottom: 8px; }
+        .subtitle { color: #94a3b8; margin-bottom: 25px; }
+        .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 25px; }
+        .card, .panel { background: #111827; border: 1px solid #263449; border-radius: 10px; padding: 20px; }
+        .card h3 { color: #94a3b8; font-size: 13px; margin-bottom: 12px; }
+        .card p { font-size: 26px; font-weight: bold; color: #60a5fa; }
+        .panel { overflow-x: auto; }
+        .panel h2 { margin-bottom: 18px; color: #e2e8f0; }
+        input, select { background: #0b1220; color: white; border: 1px solid #334155; padding: 10px; border-radius: 6px; margin: 0 8px 15px 0; }
+        table { width: 100%; border-collapse: collapse; min-width: 850px; }
+        th, td { padding: 13px; border-bottom: 1px solid #263449; text-align: left; font-size: 13px; }
+        th { color: #60a5fa; background: #172033; }
+        tr:hover { background: #172033; }
+        .badge { padding: 5px 9px; border-radius: 5px; font-size: 11px; font-weight: bold; }
+        .CRITICAL { background: #7f1d1d; color: #fecaca; }
+        .HIGH { background: #78350f; color: #fde68a; }
+        .MEDIUM { background: #164e63; color: #a5f3fc; }
+        .LOW { background: #14532d; color: #bbf7d0; }
+        .footer { margin-top: 20px; color: #64748b; font-size: 12px; }
+        @media(max-width: 800px) { .cards { grid-template-columns: repeat(2, 1fr); } body { padding: 15px; } }
+    </style>
+</head>
+<body>
+
+<h1>🔬 Digital Forensics</h1>
+<p class="subtitle">Security Evidence Collection & Threat Investigation Center</p>
+
+<div class="cards">
+    <div class="card"><h3>Total Evidence Records</h3><p>{{ total }}</p></div>
+    <div class="card"><h3>Critical Evidence</h3><p>{{ critical }}</p></div>
+    <div class="card"><h3>High Severity</h3><p>{{ high }}</p></div>
+    <div class="card"><h3>Unique Source IPs</h3><p>{{ unique_ips }}</p></div>
+</div>
+<div style="background:#111827;padding:18px;border-radius:10px;margin:20px 0;border:1px solid #334155;">
+    <h3 style="color:#38bdf8;margin-top:0;">Forensic Investigation Overview</h3>
+    <p style="color:#cbd5e1;margin-top:10px;">
+        This module collects and displays security evidence from detected
+        threats. Analysts can inspect evidence records, identify suspicious
+        IP addresses, review severity levels and generate PDF investigation reports.
+    </p>
+    <p style="color:#22c55e;margin-top:12px;">
+        ● Evidence monitoring active
+    </p>
+</div>
+<div class="panel">
+    <h2>📁 Digital Evidence Repository</h2>
+
+    <input type="text" id="searchInput" placeholder="Search IP, threat or protocol..." onkeyup="filterTable()">
+
+    <select id="severityFilter" onchange="filterTable()">
+        <option value="">All Severities</option>
+        <option value="CRITICAL">Critical</option>
+        <option value="HIGH">High</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="LOW">Low</option>
+    </select>
+
+    <table id="evidenceTable">
+        <thead>
+            <tr>
+                <th>Evidence ID</th>
+                <th>Timestamp</th>
+                <th>Source IP</th>
+                <th>Destination IP</th>
+                <th>Protocol</th>
+                <th>Threat Type</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for item in evidence %}
+            <tr>
+                <td>#{{ item.id }}</td>
+                <td>{{ item.time_detected }}</td>
+                <td>{{ item.source_ip }}</td>
+                <td>{{ item.destination_ip }}</td>
+                <td>{{ item.protocol }}</td>
+                <td>{{ item.threat_type }}</td>
+                <td><span class="badge {{ item.severity }}">{{ item.severity }}</span></td>
+                <td>{{ item.status }}</td>
+<td>
+    <button onclick="investigateEvidence(this)"
+    style="background:#2563eb;color:white;border:0;padding:7px 12px;border-radius:5px;cursor:pointer;">
+        Investigate
+    </button>
+    <button onclick="window.open('/api/investigation-report/{{ item.id }}', '_blank')"
+style="background:#16a34a;color:white;border:0;padding:7px 12px;border-radius:5px;cursor:pointer;margin-left:5px;">
+    PDF Report
+</button>
+</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8">No forensic evidence available.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<p class="footer">DarkTrace X | Digital Forensics Module | Evidence records are sourced from the project's threat logs.</p>
+<div id="investigationModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+
+    <div style="background:#111827;border:1px solid #334155;border-radius:12px;padding:25px;width:100%;max-width:600px;">
+
+        <h2 style="color:#38bdf8;margin-bottom:20px;">
+            🔬 Evidence Investigation
+        </h2>
+
+        <div id="investigationDetails" style="color:#e2e8f0;line-height:2;"></div>
+
+        <button onclick="closeInvestigation()"
+        style="margin-top:20px;background:#dc2626;color:white;border:0;padding:10px 20px;border-radius:6px;cursor:pointer;">
+            Close Investigation
+        </button>
+
+    </div>
+</div>
+<script>
+function filterTable() {
+    const search = document.getElementById("searchInput").value.toLowerCase();
+    const severity = document.getElementById("severityFilter").value.toUpperCase();
+    const rows = document.querySelectorAll("#evidenceTable tbody tr");
+
+    rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        const rowSeverity = row.cells[6]?.innerText.trim().toUpperCase() || "";
+        row.style.display =
+            text.includes(search) && (!severity || rowSeverity === severity)
+            ? "" : "none";
+    });
+}
+function investigateEvidence(button) {
+    const row = button.closest("tr");
+    const cells = row.cells;
+
+    const labels = [
+        "Evidence ID",
+        "Timestamp",
+        "Source IP",
+        "Destination IP",
+        "Protocol",
+        "Threat Type",
+        "Severity",
+        "Status"
+    ];
+
+    const details = labels.map((label, index) =>
+        `${label}: ${cells[index]?.innerText.trim() || "N/A"}`
+    ).join("\n");
+
+    document.getElementById("investigationDetails").innerText = details;
+
+    document.getElementById("investigationModal").style.display = "flex";
+}
+
+function closeInvestigation() {
+    document.getElementById("investigationModal").style.display = "none";
+
+}
+</script>
+
+</body>
+</html>
