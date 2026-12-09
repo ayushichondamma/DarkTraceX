@@ -32,3 +32,5 @@ db_backup_local.py
 # Private review and local datasets
 darktracex_review.txt
 datasets/
+
+!.env.example
